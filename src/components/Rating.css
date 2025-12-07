@@ -1,0 +1,124 @@
+.rating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.rating-stars {
+  display: flex;
+  gap: 4px;
+}
+
+.rating-star {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+
+.rating-star:not(:disabled):hover {
+  transform: scale(1.3) rotateY(15deg);
+}
+
+.rating-star:disabled {
+  cursor: default;
+}
+
+.star-icon {
+  color: rgba(212, 98, 122, 0.3);
+  transition: all var(--transition-fast);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.rating-star.filled .star-icon {
+  color: var(--wine-gold);
+  filter: 
+    drop-shadow(0 0 8px var(--glow-gold))
+    drop-shadow(0 0 15px rgba(255, 215, 0, 0.5));
+  animation: starGlow 2s ease-in-out infinite;
+}
+
+@keyframes starGlow {
+  0%, 100% {
+    filter: 
+      drop-shadow(0 0 8px var(--glow-gold))
+      drop-shadow(0 0 15px rgba(255, 215, 0, 0.5));
+  }
+  50% {
+    filter: 
+      drop-shadow(0 0 12px var(--glow-gold))
+      drop-shadow(0 0 25px rgba(255, 215, 0, 0.7));
+  }
+}
+
+.rating-star:not(:disabled):hover .star-icon {
+  color: var(--wine-gold);
+  filter: drop-shadow(0 0 15px var(--glow-gold));
+}
+
+/* Sizes */
+.rating-small .star-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.rating-medium .star-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.rating-large .star-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.rating-xlarge .star-icon {
+  width: 48px;
+  height: 48px;
+}
+
+/* Label */
+.rating-label {
+  font-size: 0.9rem;
+  color: var(--wine-gold);
+  font-weight: 600;
+  margin-top: var(--spacing-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 10px var(--glow-gold);
+  animation: labelPulse 2s ease-in-out infinite;
+}
+
+@keyframes labelPulse {
+  0%, 100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.rating-large .rating-label,
+.rating-xlarge .rating-label {
+  font-size: 1rem;
+}
+
+/* Readonly styles */
+.rating.readonly .rating-star {
+  pointer-events: none;
+}
+
+/* Interactive enhancement */
+.rating:not(.readonly) .rating-stars:hover .rating-star .star-icon {
+  color: rgba(255, 215, 0, 0.4);
+}
+
+.rating:not(.readonly) .rating-stars:hover .rating-star:hover ~ .rating-star .star-icon {
+  color: rgba(212, 98, 122, 0.3);
+}

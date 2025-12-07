@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="wineGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#722F37"/>
+      <stop offset="100%" style="stop-color:#8B2942"/>
+    </linearGradient>
+    <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#D4AF37"/>
+      <stop offset="100%" style="stop-color:#E5C158"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Background circle -->
+  <circle cx="50" cy="50" r="48" fill="#1a0a0c"/>
+  <circle cx="50" cy="50" r="46" fill="none" stroke="url(#goldGradient)" stroke-width="1" opacity="0.3"/>
+  
+  <!-- Wine glass -->
+  <path d="M35 20 Q35 45 50 52 Q65 45 65 20 Z" fill="none" stroke="url(#goldGradient)" stroke-width="2"/>
+  <path d="M38 32 Q38 43 50 48 Q62 43 62 32 Z" fill="url(#wineGradient)"/>
+  <line x1="50" y1="52" x2="50" y2="72" stroke="url(#goldGradient)" stroke-width="2"/>
+  <ellipse cx="50" cy="76" rx="15" ry="4" fill="none" stroke="url(#goldGradient)" stroke-width="2"/>
+  
+  <!-- Decorative stars -->
+  <circle cx="25" cy="30" r="1.5" fill="#D4AF37" opacity="0.5"/>
+  <circle cx="75" cy="35" r="1" fill="#D4AF37" opacity="0.4"/>
+  <circle cx="30" cy="65" r="1" fill="#D4AF37" opacity="0.3"/>
+</svg>
+
