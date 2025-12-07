@@ -4,8 +4,8 @@ import './Navigation.css'
 
 const navItems = [
   { path: '/', icon: 'home', label: 'Home' },
-  { path: '/my-wines', icon: 'wine', label: 'Meine Weine' },
-  { path: '/add', icon: 'plus', label: 'Hinzufügen' }
+  { path: '/my-wines', icon: 'wine', label: 'Weine' },
+  { path: '/add', icon: 'plus', label: 'Neu' }
 ]
 
 const icons = {
