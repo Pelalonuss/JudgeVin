@@ -1,11 +1,7 @@
-import { useState } from 'react'
 import { motion } from 'framer-motion'
 import './HistaminRating.css'
 
 function HistaminRating({ value = 0, onChange, readonly = false }) {
-  const [hoverValue, setHoverValue] = useState(null)
-  const displayValue = hoverValue !== null ? hoverValue : value
-
   const getLabel = (val) => {
     if (val === 0) return 'Keine Reaktion'
     if (val <= 2) return 'Sehr mild'
@@ -16,7 +12,7 @@ function HistaminRating({ value = 0, onChange, readonly = false }) {
   }
 
   const getColor = (val) => {
-    if (val === 0) return 'var(--success)'
+    if (val === 0) return '#4ade80'
     if (val <= 2) return '#7ed957'
     if (val <= 4) return '#b8d954'
     if (val <= 6) return '#ffd700'
@@ -33,106 +29,67 @@ function HistaminRating({ value = 0, onChange, readonly = false }) {
     return '😵'
   }
 
+  const handleSelect = (num) => {
+    if (!readonly && onChange) {
+      onChange(num)
+    }
+  }
+
   return (
     <div className="histamin-rating">
+      {/* Display */}
       <div className="histamin-display">
         <motion.div 
           className="histamin-emoji"
-          key={displayValue}
+          key={value}
           initial={{ scale: 0.8, rotate: -10 }}
           animate={{ scale: 1, rotate: 0 }}
           transition={{ type: 'spring', stiffness: 400 }}
         >
-          {getEmoji(displayValue)}
+          {getEmoji(value)}
         </motion.div>
         <div className="histamin-info">
           <span 
             className="histamin-value" 
-            style={{ color: getColor(displayValue) }}
+            style={{ color: getColor(value) }}
           >
-            {displayValue}/10
+            {value}/10
           </span>
-          <span className="histamin-label">{getLabel(displayValue)}</span>
+          <span className="histamin-label">{getLabel(value)}</span>
         </div>
       </div>
 
-      <div className="histamin-slider-container">
-        <div 
-          className="histamin-track"
-          style={{
-            background: `linear-gradient(to right, var(--success) 0%, #7ed957 20%, #ffd700 50%, #ff9500 80%, #ff3b30 100%)`
-          }}
-        >
-          <motion.div 
-            className="histamin-fill"
-            initial={false}
-            animate={{ width: `${displayValue * 10}%` }}
-            style={{ 
-              background: getColor(displayValue),
-              boxShadow: `0 0 20px ${getColor(displayValue)}`
+      {/* Button Grid */}
+      <div className="histamin-buttons">
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
+          <motion.button
+            key={num}
+            type="button"
+            className={`histamin-btn ${value === num ? 'active' : ''}`}
+            onClick={() => handleSelect(num)}
+            disabled={readonly}
+            whileTap={{ scale: 0.9 }}
+            style={{
+              borderColor: value === num ? getColor(num) : 'transparent',
+              background: value === num 
+                ? `linear-gradient(135deg, ${getColor(num)}33, transparent)` 
+                : undefined,
+              boxShadow: value === num ? `0 0 15px ${getColor(num)}66` : undefined
             }}
-          />
-          <motion.div 
-            className="histamin-thumb"
-            initial={false}
-            animate={{ left: `${displayValue * 10}%` }}
-            style={{ 
-              borderColor: getColor(displayValue),
-              boxShadow: `0 0 15px ${getColor(displayValue)}`
-            }}
-          />
-        </div>
-
-        <input
-          type="range"
-          min="0"
-          max="10"
-          step="1"
-          value={value}
-          onChange={(e) => !readonly && onChange && onChange(parseInt(e.target.value))}
-          onMouseMove={(e) => {
-            if (!readonly && e.buttons === 0) {
-              const rect = e.target.getBoundingClientRect()
-              const x = e.clientX - rect.left
-              const percent = x / rect.width
-              setHoverValue(Math.round(Math.max(0, Math.min(10, percent * 10))))
-            }
-          }}
-          onMouseLeave={() => setHoverValue(null)}
-          disabled={readonly}
-          className="histamin-input"
-        />
-      </div>
-
-      <div className="histamin-scale">
-        {[0, 2, 4, 6, 8, 10].map(num => (
-          <span 
-            key={num} 
-            className={`scale-mark ${value >= num ? 'active' : ''}`}
-            style={{ color: value >= num ? getColor(num) : undefined }}
           >
             {num}
-          </span>
+          </motion.button>
         ))}
       </div>
 
+      {/* Legend */}
       <div className="histamin-legend">
-        <div className="legend-item">
-          <span className="legend-dot" style={{ background: 'var(--success)' }} />
-          <span>Gut</span>
-        </div>
-        <div className="legend-item">
-          <span className="legend-dot" style={{ background: '#ffd700' }} />
-          <span>Mittel</span>
-        </div>
-        <div className="legend-item">
-          <span className="legend-dot" style={{ background: '#ff3b30' }} />
-          <span>Stark</span>
-        </div>
+        <span className="legend-good">😊 Gut</span>
+        <span className="legend-mid">😐 Mittel</span>
+        <span className="legend-bad">😵 Stark</span>
       </div>
     </div>
   )
 }
 
 export default HistaminRating
-

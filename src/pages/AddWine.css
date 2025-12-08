@@ -352,7 +352,7 @@
   background: var(--glass-bg);
   backdrop-filter: blur(20px);
   border-radius: var(--radius-lg);
-  padding: var(--spacing-xl);
+  padding: var(--spacing-lg);
   margin: var(--spacing-lg) 0;
   border: 1px solid var(--glass-border);
   box-shadow: var(--shadow-3d);
@@ -360,48 +360,43 @@
 
 .section-title {
   text-align: center;
-  font-size: 1.1rem;
+  font-size: 1rem;
   color: var(--wine-gold);
-  margin-bottom: var(--spacing-lg);
+  margin-bottom: var(--spacing-md);
   text-shadow: 0 0 10px var(--glow-gold);
 }
 
 .ratings-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
   gap: var(--spacing-md);
 }
 
 .rating-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   background: rgba(13, 5, 7, 0.6);
   border-radius: var(--radius-md);
-  padding: var(--spacing-lg);
-  text-align: center;
-  border: 1px solid rgba(212, 98, 122, 0.2);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-left: 4px solid;
   transition: all var(--transition-fast);
 }
 
-.rating-box:hover {
-  border-color: rgba(212, 98, 122, 0.4);
-  transform: translateY(-2px);
-}
-
 .rating-box.user-rating {
-  border-color: rgba(100, 150, 255, 0.3);
-  background: linear-gradient(135deg, rgba(100, 150, 255, 0.1) 0%, rgba(13, 5, 7, 0.6) 100%);
+  border-left-color: #D4AF37;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.1) 0%, transparent 100%);
 }
 
 .rating-box.partner-rating {
-  border-color: rgba(255, 150, 200, 0.3);
-  background: linear-gradient(135deg, rgba(255, 150, 200, 0.1) 0%, rgba(13, 5, 7, 0.6) 100%);
+  border-left-color: #c084fc;
+  background: linear-gradient(90deg, rgba(192, 132, 252, 0.1) 0%, transparent 100%);
 }
 
 .rating-box-header {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-md);
 }
 
 .rating-user-icon {
@@ -417,13 +412,6 @@
 .rating-container {
   display: flex;
   justify-content: center;
-  padding-top: var(--spacing-md);
-}
-
-@media (max-width: 400px) {
-  .ratings-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Histamin Group */
