@@ -378,7 +378,7 @@ function AddWine() {
           <h3 className="section-title">⭐ Eure Bewertungen</h3>
           
           <div className="ratings-grid">
-            {/* User Rating */}
+            {/* User Rating - GELB */}
             <div className="rating-box user-rating">
               <div className="rating-box-header">
                 <span className="rating-user-icon">👤</span>
@@ -388,10 +388,11 @@ function AddWine() {
                 value={formData.rating} 
                 onChange={(rating) => setFormData(prev => ({ ...prev, rating }))}
                 size="large"
+                color="gold"
               />
             </div>
 
-            {/* Partner Rating */}
+            {/* Partner Rating - VIOLETT */}
             <div className="rating-box partner-rating">
               <div className="rating-box-header">
                 <span className="rating-user-icon">👤</span>
@@ -401,6 +402,7 @@ function AddWine() {
                 value={formData.partnerRating} 
                 onChange={(partnerRating) => setFormData(prev => ({ ...prev, partnerRating }))}
                 size="large"
+                color="violet"
               />
             </div>
           </div>

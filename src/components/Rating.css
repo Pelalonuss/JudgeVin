@@ -36,15 +36,16 @@
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 
-.rating-star.filled .star-icon {
+/* Gold Stars */
+.rating-gold .rating-star.filled .star-icon {
   color: var(--wine-gold);
   filter: 
     drop-shadow(0 0 8px var(--glow-gold))
     drop-shadow(0 0 15px rgba(255, 215, 0, 0.5));
-  animation: starGlow 2s ease-in-out infinite;
+  animation: starGlowGold 2s ease-in-out infinite;
 }
 
-@keyframes starGlow {
+@keyframes starGlowGold {
   0%, 100% {
     filter: 
       drop-shadow(0 0 8px var(--glow-gold))
@@ -55,6 +56,33 @@
       drop-shadow(0 0 12px var(--glow-gold))
       drop-shadow(0 0 25px rgba(255, 215, 0, 0.7));
   }
+}
+
+/* Violet Stars */
+.rating-violet .rating-star.filled .star-icon {
+  color: #c084fc;
+  filter: 
+    drop-shadow(0 0 8px rgba(192, 132, 252, 0.6))
+    drop-shadow(0 0 15px rgba(168, 85, 247, 0.5));
+  animation: starGlowViolet 2s ease-in-out infinite;
+}
+
+@keyframes starGlowViolet {
+  0%, 100% {
+    filter: 
+      drop-shadow(0 0 8px rgba(192, 132, 252, 0.6))
+      drop-shadow(0 0 15px rgba(168, 85, 247, 0.5));
+  }
+  50% {
+    filter: 
+      drop-shadow(0 0 12px rgba(192, 132, 252, 0.8))
+      drop-shadow(0 0 25px rgba(168, 85, 247, 0.7));
+  }
+}
+
+/* Default filled (fallback) */
+.rating-star.filled .star-icon {
+  color: var(--wine-gold);
 }
 
 .rating-star:not(:disabled):hover .star-icon {

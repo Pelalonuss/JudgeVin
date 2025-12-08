@@ -76,19 +76,19 @@ function WineCard({ wine, index = 0, showRating = true, linkTo, onClick }) {
         {/* Dual Ratings */}
         {showRating && (
           <div className="wine-card-dual-ratings">
-            {/* User Rating */}
+            {/* User Rating - GOLD */}
             <div className="mini-rating user">
               <span className="mini-rating-name">{userName || 'Ich'}</span>
               <div className="mini-rating-stars">
-                <Rating value={wine.rating || 0} readonly size="tiny" />
+                <Rating value={wine.rating || 0} readonly size="tiny" color="gold" />
               </div>
             </div>
             
-            {/* Partner Rating */}
+            {/* Partner Rating - VIOLET */}
             <div className="mini-rating partner">
               <span className="mini-rating-name">{partnerName || 'Partner/in'}</span>
               <div className="mini-rating-stars">
-                <Rating value={wine.partnerRating || 0} readonly size="tiny" />
+                <Rating value={wine.partnerRating || 0} readonly size="tiny" color="violet" />
               </div>
             </div>
           </div>
