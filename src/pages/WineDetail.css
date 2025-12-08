@@ -221,26 +221,76 @@
   color: var(--wine-rose);
 }
 
-/* Rating Section - Glowing */
-.rating-section {
+/* Dual Rating Section */
+.dual-rating-section {
   background: var(--glass-bg);
   backdrop-filter: blur(20px);
   padding: var(--spacing-xl);
   border-radius: var(--radius-lg);
-  text-align: center;
   margin-bottom: var(--spacing-xl);
   border: 1px solid var(--glass-border);
   box-shadow: 
     inset 0 1px 1px var(--glass-highlight),
     var(--shadow-3d);
-  transition: all var(--transition-normal);
 }
 
-.rating-section:hover {
-  box-shadow: 
-    inset 0 1px 1px var(--glass-highlight),
-    var(--shadow-3d),
-    0 0 30px var(--glow-wine);
+.dual-rating-section .section-label {
+  text-align: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+.dual-rating-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+}
+
+.rating-card {
+  background: rgba(13, 5, 7, 0.6);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-lg);
+  text-align: center;
+  border: 1px solid rgba(212, 98, 122, 0.2);
+  transition: all var(--transition-fast);
+}
+
+.rating-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+}
+
+.rating-card.user {
+  border-color: rgba(100, 150, 255, 0.3);
+  background: linear-gradient(135deg, rgba(100, 150, 255, 0.1) 0%, rgba(13, 5, 7, 0.6) 100%);
+}
+
+.rating-card.partner {
+  border-color: rgba(255, 150, 200, 0.3);
+  background: linear-gradient(135deg, rgba(255, 150, 200, 0.1) 0%, rgba(13, 5, 7, 0.6) 100%);
+}
+
+.rating-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.rating-card-icon {
+  font-size: 1.2rem;
+}
+
+.rating-card-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--wine-cream);
+}
+
+@media (max-width: 400px) {
+  .dual-rating-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Histamin Section */

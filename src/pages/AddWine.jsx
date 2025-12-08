@@ -18,7 +18,7 @@ const wineTypes = [
 
 function AddWine() {
   const navigate = useNavigate()
-  const { addWine, userName } = useWine()
+  const { addWine, userName, partnerName } = useWine()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [photoFront, setPhotoFront] = useState(null)
   const [photoBack, setPhotoBack] = useState(null)
@@ -28,20 +28,21 @@ function AddWine() {
   const [formData, setFormData] = useState({
     name: '',
     winery: '',
-    wineryCustom: '',
     type: 'red',
     region: '',
     regionCustom: '',
     grape: '',
     grapeCustom: '',
     vintage: '',
+    // User ratings
     rating: 0,
-    histaminRating: 0,
+    // Partner ratings
+    partnerRating: 0,
+    partnerHistamin: 0,
     notes: '',
     price: ''
   })
 
-  const [showCustomWinery, setShowCustomWinery] = useState(false)
   const [showCustomRegion, setShowCustomRegion] = useState(false)
   const [showCustomGrape, setShowCustomGrape] = useState(false)
 
@@ -74,18 +75,8 @@ function AddWine() {
     const { name, value } = e.target
     setFormData(prev => ({ ...prev, [name]: value }))
     
-    // Toggle custom input
-    if (name === 'winery' && value === 'custom') setShowCustomWinery(true)
     if (name === 'region' && value === 'custom') setShowCustomRegion(true)
     if (name === 'grape' && value === 'custom') setShowCustomGrape(true)
-  }
-
-  const handleRatingChange = (rating) => {
-    setFormData(prev => ({ ...prev, rating }))
-  }
-
-  const handleHistaminChange = (histaminRating) => {
-    setFormData(prev => ({ ...prev, histaminRating }))
   }
 
   const handleSubmit = async (e) => {
@@ -102,19 +93,20 @@ function AddWine() {
       const wine = await addWine({
         name: formData.name.trim(),
         wine: formData.name.trim(),
-        winery: showCustomWinery ? formData.wineryCustom.trim() : formData.winery,
+        winery: formData.winery.trim(),
         type: formData.type,
         typeName: wineTypes.find(t => t.value === formData.type)?.label,
         location: showCustomRegion ? formData.regionCustom.trim() : formData.region,
         grape: showCustomGrape ? formData.grapeCustom.trim() : formData.grape,
         vintage: formData.vintage,
+        // Both ratings
         rating: formData.rating,
-        histaminRating: formData.histaminRating,
+        partnerRating: formData.partnerRating,
+        partnerHistamin: formData.partnerHistamin,
         notes: formData.notes.trim(),
         price: formData.price,
         imageFront: photoFront,
-        imageBack: photoBack,
-        addedBy: userName || 'Unbekannt'
+        imageBack: photoBack
       })
       
       navigate(`/wine/${wine.id}`)
@@ -141,7 +133,7 @@ function AddWine() {
         >
           Wein hinzufügen
         </motion.h1>
-        <p className="page-subtitle">Erfasse dein Weinerlebnis</p>
+        <p className="page-subtitle">Erfasst euer Weinerlebnis</p>
       </header>
 
       <motion.form
@@ -245,40 +237,17 @@ function AddWine() {
           />
         </div>
 
-        {/* Winery - with custom option */}
+        {/* Winery */}
         <div className="form-group">
           <label className="form-label">Weingut</label>
-          {!showCustomWinery ? (
-            <div className="input-with-custom">
-              <input
-                type="text"
-                name="winery"
-                className="form-input"
-                placeholder="Weingut eingeben..."
-                value={formData.winery}
-                onChange={handleChange}
-                list="winery-suggestions"
-              />
-            </div>
-          ) : (
-            <div className="custom-input-wrapper">
-              <input
-                type="text"
-                name="wineryCustom"
-                className="form-input"
-                placeholder="Eigenes Weingut eingeben..."
-                value={formData.wineryCustom}
-                onChange={handleChange}
-              />
-              <button 
-                type="button" 
-                className="custom-toggle"
-                onClick={() => setShowCustomWinery(false)}
-              >
-                ↩
-              </button>
-            </div>
-          )}
+          <input
+            type="text"
+            name="winery"
+            className="form-input"
+            placeholder="Weingut eingeben..."
+            value={formData.winery}
+            onChange={handleChange}
+          />
         </div>
 
         {/* Wine Type */}
@@ -299,24 +268,22 @@ function AddWine() {
           </div>
         </div>
 
-        {/* Region - with custom option */}
+        {/* Region */}
         <div className="form-group">
           <label className="form-label">Region</label>
           {!showCustomRegion ? (
-            <div className="select-with-custom">
-              <select
-                name="region"
-                className="form-input"
-                value={formData.region}
-                onChange={handleChange}
-              >
-                <option value="">Wählen oder eigene eingeben...</option>
-                {WINE_REGIONS.map(region => (
-                  <option key={region} value={region}>{region}</option>
-                ))}
-                <option value="custom">✏️ Eigene Region eingeben...</option>
-              </select>
-            </div>
+            <select
+              name="region"
+              className="form-input"
+              value={formData.region}
+              onChange={handleChange}
+            >
+              <option value="">Wählen oder eigene eingeben...</option>
+              {WINE_REGIONS.map(region => (
+                <option key={region} value={region}>{region}</option>
+              ))}
+              <option value="custom">✏️ Eigene Region eingeben...</option>
+            </select>
           ) : (
             <div className="custom-input-wrapper">
               <input
@@ -338,24 +305,22 @@ function AddWine() {
           )}
         </div>
 
-        {/* Grape - with custom option */}
+        {/* Grape */}
         <div className="form-group">
           <label className="form-label">Rebsorte</label>
           {!showCustomGrape ? (
-            <div className="select-with-custom">
-              <select
-                name="grape"
-                className="form-input"
-                value={formData.grape}
-                onChange={handleChange}
-              >
-                <option value="">Wählen oder eigene eingeben...</option>
-                {GRAPE_VARIETIES.map(grape => (
-                  <option key={grape} value={grape}>{grape}</option>
-                ))}
-                <option value="custom">✏️ Eigene Rebsorte eingeben...</option>
-              </select>
-            </div>
+            <select
+              name="grape"
+              className="form-input"
+              value={formData.grape}
+              onChange={handleChange}
+            >
+              <option value="">Wählen oder eigene eingeben...</option>
+              {GRAPE_VARIETIES.map(grape => (
+                <option key={grape} value={grape}>{grape}</option>
+              ))}
+              <option value="custom">✏️ Eigene Rebsorte eingeben...</option>
+            </select>
           ) : (
             <div className="custom-input-wrapper">
               <input
@@ -408,27 +373,47 @@ function AddWine() {
           </div>
         </div>
 
-        {/* Main Rating */}
-        <div className="form-group rating-group">
-          <label className="form-label">⭐ Deine Bewertung</label>
-          <div className="rating-container">
-            <Rating 
-              value={formData.rating} 
-              onChange={handleRatingChange}
-              size="xlarge"
-              showLabel
-            />
+        {/* DUAL RATINGS SECTION */}
+        <div className="dual-ratings-section">
+          <h3 className="section-title">⭐ Eure Bewertungen</h3>
+          
+          <div className="ratings-grid">
+            {/* User Rating */}
+            <div className="rating-box user-rating">
+              <div className="rating-box-header">
+                <span className="rating-user-icon">👤</span>
+                <span className="rating-user-name">{userName || 'Ich'}</span>
+              </div>
+              <Rating 
+                value={formData.rating} 
+                onChange={(rating) => setFormData(prev => ({ ...prev, rating }))}
+                size="large"
+              />
+            </div>
+
+            {/* Partner Rating */}
+            <div className="rating-box partner-rating">
+              <div className="rating-box-header">
+                <span className="rating-user-icon">👤</span>
+                <span className="rating-user-name">{partnerName || 'Partner/in'}</span>
+              </div>
+              <Rating 
+                value={formData.partnerRating} 
+                onChange={(partnerRating) => setFormData(prev => ({ ...prev, partnerRating }))}
+                size="large"
+              />
+            </div>
           </div>
         </div>
 
-        {/* Histamin Rating */}
+        {/* Partner Histamin Rating */}
         <div className="form-group histamin-group">
-          <label className="form-label">🧬 Histamin-Reaktion</label>
+          <label className="form-label">🧬 Histamin-Reaktion ({partnerName || 'Partner/in'})</label>
           <p className="form-hint">Wie stark war die allergische Reaktion? (0 = keine, 10 = sehr stark)</p>
           <div className="rating-container">
             <HistaminRating 
-              value={formData.histaminRating} 
-              onChange={handleHistaminChange}
+              value={formData.partnerHistamin} 
+              onChange={(partnerHistamin) => setFormData(prev => ({ ...prev, partnerHistamin }))}
             />
           </div>
         </div>
@@ -439,7 +424,7 @@ function AddWine() {
           <textarea
             name="notes"
             className="form-input"
-            placeholder="Beschreibe den Geschmack, Aromen, Anlass..."
+            placeholder="Beschreibt den Geschmack, Aromen, Anlass..."
             rows="4"
             value={formData.notes}
             onChange={handleChange}

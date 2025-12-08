@@ -1,9 +1,11 @@
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
+import { useWine } from '../context/WineContext'
 import Rating from './Rating'
 import './WineCard.css'
 
 function WineCard({ wine, index = 0, showRating = true, linkTo, onClick }) {
+  const { userName, partnerName } = useWine()
   const displayImage = wine.imageFront || wine.image || wine.imageBack
 
   const getHistaminColor = (val) => {
@@ -71,53 +73,58 @@ function WineCard({ wine, index = 0, showRating = true, linkTo, onClick }) {
           </p>
         )}
         
-        <div className="wine-card-ratings">
-          {showRating && wine.rating !== undefined && (
-            <div className="wine-card-rating">
-              <Rating value={wine.rating} readonly size="small" />
-              <span className="rating-text">{wine.rating.toFixed(1)}</span>
+        {/* Dual Ratings */}
+        {showRating && (
+          <div className="wine-card-dual-ratings">
+            {/* User Rating */}
+            <div className="mini-rating user">
+              <span className="mini-rating-name">{userName || 'Ich'}</span>
+              <div className="mini-rating-stars">
+                <Rating value={wine.rating || 0} readonly size="tiny" />
+              </div>
             </div>
-          )}
-          
-          {wine.histaminRating !== undefined && wine.histaminRating > 0 && (
-            <div 
-              className="wine-card-histamin"
-              style={{ 
-                background: `linear-gradient(135deg, ${getHistaminColor(wine.histaminRating)}22, transparent)`,
-                borderColor: getHistaminColor(wine.histaminRating) 
-              }}
+            
+            {/* Partner Rating */}
+            <div className="mini-rating partner">
+              <span className="mini-rating-name">{partnerName || 'Partner/in'}</span>
+              <div className="mini-rating-stars">
+                <Rating value={wine.partnerRating || 0} readonly size="tiny" />
+              </div>
+            </div>
+          </div>
+        )}
+        
+        {/* Histamin Badge */}
+        {wine.partnerHistamin !== undefined && wine.partnerHistamin > 0 && (
+          <div 
+            className="wine-card-histamin"
+            style={{ 
+              background: `linear-gradient(135deg, ${getHistaminColor(wine.partnerHistamin)}22, transparent)`,
+              borderColor: getHistaminColor(wine.partnerHistamin) 
+            }}
+          >
+            <span className="histamin-emoji">{getHistaminEmoji(wine.partnerHistamin)}</span>
+            <span 
+              className="histamin-value"
+              style={{ color: getHistaminColor(wine.partnerHistamin) }}
             >
-              <span className="histamin-emoji">{getHistaminEmoji(wine.histaminRating)}</span>
-              <span 
-                className="histamin-value"
-                style={{ color: getHistaminColor(wine.histaminRating) }}
-              >
-                {wine.histaminRating}/10
-              </span>
-            </div>
-          )}
-        </div>
+              {wine.partnerHistamin}/10
+            </span>
+          </div>
+        )}
         
         {wine.notes && (
           <p className="wine-card-notes">{wine.notes}</p>
         )}
         
-        <div className="wine-card-footer">
-          {wine.addedBy && (
-            <p className="wine-card-added-by">
-              <span className="user-icon">👤</span>
-              {wine.addedBy}
-            </p>
-          )}
-          {(wine.dateAdded || wine.date) && (
-            <p className="wine-card-date">
-              {new Date(wine.dateAdded || wine.date).toLocaleDateString('de-DE', {
-                day: 'numeric',
-                month: 'short'
-              })}
-            </p>
-          )}
-        </div>
+        {(wine.dateAdded || wine.date) && (
+          <p className="wine-card-date">
+            {new Date(wine.dateAdded || wine.date).toLocaleDateString('de-DE', {
+              day: 'numeric',
+              month: 'short'
+            })}
+          </p>
+        )}
       </div>
     </motion.div>
   )

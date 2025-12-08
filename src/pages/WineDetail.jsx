@@ -9,7 +9,7 @@ import './WineDetail.css'
 function WineDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { getWineById, updateWine, removeWine } = useWine()
+  const { getWineById, updateWine, removeWine, userName, partnerName } = useWine()
   const [wine, setWine] = useState(null)
   const [loading, setLoading] = useState(true)
   const [isEditing, setIsEditing] = useState(false)
@@ -24,7 +24,6 @@ function WineDetail() {
       setEditedWine(wineData)
       setLoading(false)
       
-      // Set initial active image based on what's available
       if (wineData?.imageFront) setActiveImage('front')
       else if (wineData?.imageBack) setActiveImage('back')
       else if (wineData?.image) setActiveImage('front')
@@ -32,7 +31,7 @@ function WineDetail() {
     loadWine()
   }, [id, getWineById])
 
-  const handleRatingChange = async (rating) => {
+  const handleUserRatingChange = async (rating) => {
     if (wine) {
       const updated = { ...wine, rating }
       setWine(updated)
@@ -41,9 +40,18 @@ function WineDetail() {
     }
   }
 
-  const handleHistaminChange = async (histaminRating) => {
+  const handlePartnerRatingChange = async (partnerRating) => {
     if (wine) {
-      const updated = { ...wine, histaminRating }
+      const updated = { ...wine, partnerRating }
+      setWine(updated)
+      setEditedWine(updated)
+      await updateWine(updated)
+    }
+  }
+
+  const handlePartnerHistaminChange = async (partnerHistamin) => {
+    if (wine) {
+      const updated = { ...wine, partnerHistamin }
       setWine(updated)
       setEditedWine(updated)
       await updateWine(updated)
@@ -155,7 +163,6 @@ function WineDetail() {
           {getTypeEmoji(wine.type)} {wine.typeName || wine.type}
         </div>
 
-        {/* Image Toggle for dual images */}
         {hasMultipleImages() && (
           <div className="image-toggle">
             <button 
@@ -182,31 +189,45 @@ function WineDetail() {
           <p className="wine-winery">{wine.winery}</p>
         )}
 
-        {/* Added By */}
-        {wine.addedBy && (
-          <div className="added-by-badge">
-            <span className="added-by-icon">👤</span>
-            <span className="added-by-text">Hinzugefügt von <strong>{wine.addedBy}</strong></span>
-          </div>
-        )}
+        {/* Dual Rating Section */}
+        <div className="dual-rating-section">
+          <h3 className="section-label">⭐ Eure Bewertungen</h3>
+          
+          <div className="dual-rating-grid">
+            {/* User Rating */}
+            <div className="rating-card user">
+              <div className="rating-card-header">
+                <span className="rating-card-icon">👤</span>
+                <span className="rating-card-name">{userName || 'Ich'}</span>
+              </div>
+              <Rating 
+                value={wine.rating || 0} 
+                onChange={handleUserRatingChange}
+                size="medium"
+              />
+            </div>
 
-        {/* Rating Section */}
-        <div className="rating-section">
-          <h3 className="section-label">⭐ Bewertung</h3>
-          <Rating 
-            value={wine.rating || 0} 
-            onChange={handleRatingChange}
-            size="large"
-            showLabel
-          />
+            {/* Partner Rating */}
+            <div className="rating-card partner">
+              <div className="rating-card-header">
+                <span className="rating-card-icon">👤</span>
+                <span className="rating-card-name">{partnerName || 'Partner/in'}</span>
+              </div>
+              <Rating 
+                value={wine.partnerRating || 0} 
+                onChange={handlePartnerRatingChange}
+                size="medium"
+              />
+            </div>
+          </div>
         </div>
 
         {/* Histamin Rating Section */}
         <div className="histamin-section">
-          <h3 className="section-label">🧬 Histamin-Reaktion</h3>
+          <h3 className="section-label">🧬 Histamin-Reaktion ({partnerName || 'Partner/in'})</h3>
           <HistaminRating 
-            value={wine.histaminRating || 0} 
-            onChange={handleHistaminChange}
+            value={wine.partnerHistamin || 0} 
+            onChange={handlePartnerHistaminChange}
           />
         </div>
 
@@ -262,12 +283,12 @@ function WineDetail() {
         {/* Notes */}
         {isEditing ? (
           <div className="notes-edit">
-            <h3 className="section-label">Notizen</h3>
+            <h3 className="section-label">📝 Notizen</h3>
             <textarea
               className="form-input"
               value={editedWine?.notes || ''}
               onChange={(e) => setEditedWine(prev => ({ ...prev, notes: e.target.value }))}
-              placeholder="Deine Notizen zu diesem Wein..."
+              placeholder="Eure Notizen zu diesem Wein..."
               rows="4"
             />
             <div className="edit-actions">
@@ -324,7 +345,7 @@ function WineDetail() {
             onClick={(e) => e.stopPropagation()}
           >
             <h3>Wein löschen?</h3>
-            <p>Möchtest du "{wine.name || wine.wine}" wirklich löschen?</p>
+            <p>Möchtet ihr "{wine.name || wine.wine}" wirklich löschen?</p>
             <div className="modal-actions">
               <button 
                 className="btn btn-secondary"

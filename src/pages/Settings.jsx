@@ -1,35 +1,24 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useWine } from '../context/WineContext'
-import { isSupabaseConfigured } from '../services/supabase'
 import './Settings.css'
 
 function Settings() {
-  const { userName, householdCode, updateUserName, updateHouseholdCode, cloudConnected, syncing, stats } = useWine()
+  const { userName, partnerName, updateUserName, updatePartnerName, stats } = useWine()
   const [nameInput, setNameInput] = useState(userName || '')
-  const [codeInput, setCodeInput] = useState(householdCode || '')
+  const [partnerInput, setPartnerInput] = useState(partnerName || '')
   const [saved, setSaved] = useState(false)
-  const [showSetupInfo, setShowSetupInfo] = useState(false)
 
   useEffect(() => {
     setNameInput(userName || '')
-    setCodeInput(householdCode || '')
-  }, [userName, householdCode])
+    setPartnerInput(partnerName || '')
+  }, [userName, partnerName])
 
   const handleSave = () => {
-    updateUserName(nameInput.trim())
-    updateHouseholdCode(codeInput.trim())
+    updateUserName(nameInput.trim() || 'Ich')
+    updatePartnerName(partnerInput.trim() || 'Partner/in')
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
-  }
-
-  const generateCode = () => {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
-    let code = ''
-    for (let i = 0; i < 8; i++) {
-      code += chars.charAt(Math.floor(Math.random() * chars.length))
-    }
-    setCodeInput(code)
   }
 
   return (
@@ -59,98 +48,37 @@ function Settings() {
           transition={{ delay: 0.1 }}
         >
           <div className="section-header">
-            <span className="section-icon">👤</span>
-            <h2>Dein Profil</h2>
+            <span className="section-icon">👫</span>
+            <h2>Eure Namen</h2>
           </div>
           
-          <div className="form-group">
-            <label className="form-label">Dein Name</label>
-            <input
-              type="text"
-              className="form-input"
-              placeholder="z.B. Max oder Lisa"
-              value={nameInput}
-              onChange={(e) => setNameInput(e.target.value)}
-            />
-            <p className="form-hint">
-              Dieser Name wird bei deinen Weinbewertungen angezeigt
-            </p>
-          </div>
-        </motion.section>
-
-        {/* Household Sync Section */}
-        <motion.section 
-          className="settings-section sync-section"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <div className="section-header">
-            <span className="section-icon">🏠</span>
-            <h2>Haushalt-Synchronisation</h2>
-          </div>
-          
-          <div className="sync-status">
-            {cloudConnected ? (
-              <div className="status-badge connected">
-                <span className="status-dot"></span>
-                <span>Verbunden</span>
-                {syncing && <span className="syncing-text">Synchronisiert...</span>}
-              </div>
-            ) : (
-              <div className="status-badge disconnected">
-                <span className="status-dot"></span>
-                <span>Offline-Modus</span>
-              </div>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label className="form-label">Haushalt-Code</label>
-            <div className="input-with-action">
+          <div className="names-grid">
+            <div className="form-group">
+              <label className="form-label">👤 Dein Name</label>
               <input
                 type="text"
-                className="form-input code-input"
-                placeholder="z.B. WEIN2024"
-                value={codeInput}
-                onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-                maxLength={12}
+                className="form-input"
+                placeholder="z.B. Max"
+                value={nameInput}
+                onChange={(e) => setNameInput(e.target.value)}
               />
-              <button 
-                type="button" 
-                className="btn btn-secondary generate-btn"
-                onClick={generateCode}
-              >
-                🎲 Neu
-              </button>
             </div>
-            <p className="form-hint">
-              Teile diesen Code mit deiner Partnerin - ihr seht dann beide die gleichen Weine!
-            </p>
+            
+            <div className="form-group">
+              <label className="form-label">👤 Partner/in Name</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="z.B. Lisa"
+                value={partnerInput}
+                onChange={(e) => setPartnerInput(e.target.value)}
+              />
+            </div>
           </div>
-
-          {!isSupabaseConfigured() && (
-            <div className="setup-notice">
-              <div className="notice-header" onClick={() => setShowSetupInfo(!showSetupInfo)}>
-                <span className="notice-icon">ℹ️</span>
-                <span>Cloud-Sync ist nicht aktiv</span>
-                <span className="expand-icon">{showSetupInfo ? '▼' : '▶'}</span>
-              </div>
-              
-              {showSetupInfo && (
-                <div className="notice-content">
-                  <p>Um die Synchronisation zu aktivieren, brauchst du ein kostenloses Supabase-Konto:</p>
-                  <ol>
-                    <li>Gehe zu <a href="https://supabase.com" target="_blank" rel="noopener noreferrer">supabase.com</a></li>
-                    <li>Erstelle ein neues Projekt</li>
-                    <li>Kopiere die URL und den anon key</li>
-                    <li>Füge sie in die .env Datei ein</li>
-                  </ol>
-                  <p>Ohne Cloud-Sync werden die Weine nur lokal auf deinem Gerät gespeichert.</p>
-                </div>
-              )}
-            </div>
-          )}
+          
+          <p className="form-hint">
+            Diese Namen werden bei den Bewertungen angezeigt
+          </p>
         </motion.section>
 
         {/* Stats Section */}
@@ -158,7 +86,7 @@ function Settings() {
           className="settings-section stats-section"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+          transition={{ delay: 0.2 }}
         >
           <div className="section-header">
             <span className="section-icon">📊</span>
@@ -172,7 +100,7 @@ function Settings() {
             </div>
             <div className="stat-card">
               <span className="stat-value">{stats.averageRating}</span>
-              <span className="stat-label">⭐ Durchschnitt</span>
+              <span className="stat-label">⭐ Ø Bewertung</span>
             </div>
             <div className="stat-card">
               <span className="stat-value">{stats.topRated}</span>
@@ -183,20 +111,6 @@ function Settings() {
               <span className="stat-label">🧬 Gut verträglich</span>
             </div>
           </div>
-
-          {Object.keys(stats.byUser || {}).length > 0 && (
-            <div className="user-stats">
-              <h3>Weine pro Person</h3>
-              <div className="user-stats-list">
-                {Object.entries(stats.byUser).map(([user, count]) => (
-                  <div key={user} className="user-stat-item">
-                    <span className="user-name">👤 {user}</span>
-                    <span className="user-count">{count} Weine</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </motion.section>
 
         {/* Save Button */}
@@ -204,7 +118,7 @@ function Settings() {
           className="save-section"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
+          transition={{ delay: 0.3 }}
         >
           <button 
             className={`btn btn-accent save-btn ${saved ? 'saved' : ''}`}
@@ -219,12 +133,12 @@ function Settings() {
           className="app-info"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
+          transition={{ delay: 0.4 }}
         >
           <div className="app-logo">🍷</div>
           <h3>JudgeVin</h3>
-          <p>Version 2.0</p>
-          <p className="app-tagline">Dein persönliches Wein-Tagebuch</p>
+          <p>Version 2.1</p>
+          <p className="app-tagline">Euer gemeinsames Wein-Tagebuch</p>
         </motion.section>
       </div>
     </motion.div>
@@ -232,4 +146,3 @@ function Settings() {
 }
 
 export default Settings
-

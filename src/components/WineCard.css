@@ -159,14 +159,44 @@
   font-size: 0.85rem;
 }
 
-/* Ratings Section */
-.wine-card-ratings {
+/* Dual Ratings Section */
+.wine-card-dual-ratings {
   display: flex;
-  flex-direction: column;
   gap: var(--spacing-sm);
   margin-top: var(--spacing-md);
   padding-top: var(--spacing-md);
   border-top: 1px solid rgba(212, 98, 122, 0.15);
+}
+
+.mini-rating {
+  flex: 1;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: rgba(13, 5, 7, 0.5);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.mini-rating.user {
+  border-left: 2px solid rgba(100, 150, 255, 0.5);
+}
+
+.mini-rating.partner {
+  border-left: 2px solid rgba(255, 150, 200, 0.5);
+}
+
+.mini-rating-name {
+  display: block;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-rating-stars {
+  display: flex;
+  justify-content: center;
 }
 
 .wine-card-rating {

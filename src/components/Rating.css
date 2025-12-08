@@ -63,6 +63,19 @@
 }
 
 /* Sizes */
+.rating-tiny .star-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.rating-tiny .rating-star {
+  padding: 1px;
+}
+
+.rating-tiny .rating-stars {
+  gap: 1px;
+}
+
 .rating-small .star-icon {
   width: 18px;
   height: 18px;
