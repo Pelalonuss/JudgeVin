@@ -55,18 +55,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: heroImageEntrance 0.8s ease-out forwards;
-}
-
-@keyframes heroImageEntrance {
-  0% {
-    transform: scale(1.1);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
 }
 
 .wine-hero-fallback {
@@ -129,6 +117,46 @@
   }
 }
 
+/* Image Toggle */
+.image-toggle {
+  position: absolute;
+  bottom: var(--spacing-lg);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  background: rgba(13, 5, 7, 0.8);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius-full);
+  padding: 4px;
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  z-index: 5;
+}
+
+.toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.toggle-btn:hover {
+  color: var(--wine-cream);
+}
+
+.toggle-btn.active {
+  background: linear-gradient(135deg, var(--wine-red) 0%, var(--wine-burgundy) 100%);
+  color: var(--wine-gold);
+  box-shadow: 0 0 15px var(--glow-wine);
+}
+
 /* Info Card - 3D Glass */
 .wine-info-card {
   position: relative;
@@ -164,8 +192,33 @@
 .wine-winery {
   font-size: 1.1rem;
   color: var(--wine-rose);
-  margin-bottom: var(--spacing-xl);
+  margin-bottom: var(--spacing-md);
   font-weight: 500;
+}
+
+/* Added By Badge */
+.added-by-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  background: linear-gradient(135deg, rgba(139, 21, 56, 0.3) 0%, rgba(13, 5, 7, 0.5) 100%);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(212, 98, 122, 0.3);
+  margin-bottom: var(--spacing-xl);
+}
+
+.added-by-icon {
+  font-size: 1rem;
+}
+
+.added-by-text {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.added-by-text strong {
+  color: var(--wine-rose);
 }
 
 /* Rating Section - Glowing */
@@ -188,6 +241,24 @@
     inset 0 1px 1px var(--glass-highlight),
     var(--shadow-3d),
     0 0 30px var(--glow-wine);
+}
+
+/* Histamin Section */
+.histamin-section {
+  background: linear-gradient(135deg, rgba(255, 100, 100, 0.05) 0%, var(--glass-bg) 100%);
+  backdrop-filter: blur(20px);
+  padding: var(--spacing-xl);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--spacing-xl);
+  border: 1px solid rgba(255, 100, 100, 0.15);
+  box-shadow: 
+    inset 0 1px 1px var(--glass-highlight),
+    var(--shadow-3d);
+}
+
+.histamin-section .section-label {
+  text-align: center;
+  margin-bottom: var(--spacing-lg);
 }
 
 .section-label {

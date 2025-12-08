@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { useWine } from '../context/WineContext'
 import { WINE_REGIONS, GRAPE_VARIETIES } from '../services/wineApi'
 import Rating from '../components/Rating'
+import HistaminRating from '../components/HistaminRating'
 import './AddWine.css'
 
 const wineTypes = [
@@ -17,48 +18,74 @@ const wineTypes = [
 
 function AddWine() {
   const navigate = useNavigate()
-  const { addWine } = useWine()
+  const { addWine, userName } = useWine()
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [photo, setPhoto] = useState(null)
-  const fileInputRef = useRef(null)
+  const [photoFront, setPhotoFront] = useState(null)
+  const [photoBack, setPhotoBack] = useState(null)
+  const fileInputFrontRef = useRef(null)
+  const fileInputBackRef = useRef(null)
   
   const [formData, setFormData] = useState({
     name: '',
     winery: '',
+    wineryCustom: '',
     type: 'red',
     region: '',
+    regionCustom: '',
     grape: '',
+    grapeCustom: '',
     vintage: '',
     rating: 0,
+    histaminRating: 0,
     notes: '',
     price: ''
   })
 
-  const handlePhotoCapture = (e) => {
+  const [showCustomWinery, setShowCustomWinery] = useState(false)
+  const [showCustomRegion, setShowCustomRegion] = useState(false)
+  const [showCustomGrape, setShowCustomGrape] = useState(false)
+
+  const handlePhotoCapture = (e, side) => {
     const file = e.target.files[0]
     if (file) {
       const reader = new FileReader()
       reader.onloadend = () => {
-        setPhoto(reader.result)
+        if (side === 'front') {
+          setPhotoFront(reader.result)
+        } else {
+          setPhotoBack(reader.result)
+        }
       }
       reader.readAsDataURL(file)
     }
   }
 
-  const removePhoto = () => {
-    setPhoto(null)
-    if (fileInputRef.current) {
-      fileInputRef.current.value = ''
+  const removePhoto = (side) => {
+    if (side === 'front') {
+      setPhotoFront(null)
+      if (fileInputFrontRef.current) fileInputFrontRef.current.value = ''
+    } else {
+      setPhotoBack(null)
+      if (fileInputBackRef.current) fileInputBackRef.current.value = ''
     }
   }
 
   const handleChange = (e) => {
     const { name, value } = e.target
     setFormData(prev => ({ ...prev, [name]: value }))
+    
+    // Toggle custom input
+    if (name === 'winery' && value === 'custom') setShowCustomWinery(true)
+    if (name === 'region' && value === 'custom') setShowCustomRegion(true)
+    if (name === 'grape' && value === 'custom') setShowCustomGrape(true)
   }
 
   const handleRatingChange = (rating) => {
     setFormData(prev => ({ ...prev, rating }))
+  }
+
+  const handleHistaminChange = (histaminRating) => {
+    setFormData(prev => ({ ...prev, histaminRating }))
   }
 
   const handleSubmit = async (e) => {
@@ -75,16 +102,19 @@ function AddWine() {
       const wine = await addWine({
         name: formData.name.trim(),
         wine: formData.name.trim(),
-        winery: formData.winery.trim(),
+        winery: showCustomWinery ? formData.wineryCustom.trim() : formData.winery,
         type: formData.type,
         typeName: wineTypes.find(t => t.value === formData.type)?.label,
-        location: formData.region,
-        grape: formData.grape,
+        location: showCustomRegion ? formData.regionCustom.trim() : formData.region,
+        grape: showCustomGrape ? formData.grapeCustom.trim() : formData.grape,
         vintage: formData.vintage,
         rating: formData.rating,
+        histaminRating: formData.histaminRating,
         notes: formData.notes.trim(),
         price: formData.price,
-        image: photo
+        imageFront: photoFront,
+        imageBack: photoBack,
+        addedBy: userName || 'Unbekannt'
       })
       
       navigate(`/wine/${wine.id}`)
@@ -111,7 +141,7 @@ function AddWine() {
         >
           Wein hinzufügen
         </motion.h1>
-        <p className="page-subtitle">Erfasse deinen Weinerlebnis</p>
+        <p className="page-subtitle">Erfasse dein Weinerlebnis</p>
       </header>
 
       <motion.form
@@ -121,42 +151,84 @@ function AddWine() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
       >
-        {/* Photo Capture */}
+        {/* Dual Photo Capture */}
         <div className="photo-section">
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={handlePhotoCapture}
-            ref={fileInputRef}
-            className="photo-input"
-            id="wine-photo"
-          />
-          
-          {photo ? (
-            <div className="photo-preview">
-              <img src={photo} alt="Weinflasche" />
-              <button 
-                type="button" 
-                className="photo-remove"
-                onClick={removePhoto}
-                aria-label="Foto entfernen"
-              >
-                ✕
-              </button>
+          <label className="form-label">📸 Fotos der Flasche</label>
+          <div className="photo-grid">
+            {/* Front Photo */}
+            <div className="photo-slot">
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={(e) => handlePhotoCapture(e, 'front')}
+                ref={fileInputFrontRef}
+                className="photo-input"
+                id="wine-photo-front"
+              />
+              
+              {photoFront ? (
+                <div className="photo-preview">
+                  <img src={photoFront} alt="Vorderseite" />
+                  <button 
+                    type="button" 
+                    className="photo-remove"
+                    onClick={() => removePhoto('front')}
+                  >
+                    ✕
+                  </button>
+                  <span className="photo-label-badge">Vorne</span>
+                </div>
+              ) : (
+                <label htmlFor="wine-photo-front" className="photo-capture-btn small">
+                  <span className="camera-icon small">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                      <circle cx="12" cy="13" r="4"/>
+                    </svg>
+                  </span>
+                  <span className="camera-text small">Vorderseite</span>
+                </label>
+              )}
             </div>
-          ) : (
-            <label htmlFor="wine-photo" className="photo-capture-btn">
-              <span className="camera-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                  <circle cx="12" cy="13" r="4"/>
-                </svg>
-              </span>
-              <span className="camera-text">Flasche fotografieren</span>
-              <span className="camera-hint">Tippe hier um ein Foto zu machen</span>
-            </label>
-          )}
+
+            {/* Back Photo */}
+            <div className="photo-slot">
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={(e) => handlePhotoCapture(e, 'back')}
+                ref={fileInputBackRef}
+                className="photo-input"
+                id="wine-photo-back"
+              />
+              
+              {photoBack ? (
+                <div className="photo-preview">
+                  <img src={photoBack} alt="Rückseite" />
+                  <button 
+                    type="button" 
+                    className="photo-remove"
+                    onClick={() => removePhoto('back')}
+                  >
+                    ✕
+                  </button>
+                  <span className="photo-label-badge">Hinten</span>
+                </div>
+              ) : (
+                <label htmlFor="wine-photo-back" className="photo-capture-btn small">
+                  <span className="camera-icon small">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                      <circle cx="12" cy="13" r="4"/>
+                    </svg>
+                  </span>
+                  <span className="camera-text small">Rückseite</span>
+                </label>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Wine Name */}
@@ -173,17 +245,40 @@ function AddWine() {
           />
         </div>
 
-        {/* Winery */}
+        {/* Winery - with custom option */}
         <div className="form-group">
           <label className="form-label">Weingut</label>
-          <input
-            type="text"
-            name="winery"
-            className="form-input"
-            placeholder="z.B. Château Margaux"
-            value={formData.winery}
-            onChange={handleChange}
-          />
+          {!showCustomWinery ? (
+            <div className="input-with-custom">
+              <input
+                type="text"
+                name="winery"
+                className="form-input"
+                placeholder="Weingut eingeben..."
+                value={formData.winery}
+                onChange={handleChange}
+                list="winery-suggestions"
+              />
+            </div>
+          ) : (
+            <div className="custom-input-wrapper">
+              <input
+                type="text"
+                name="wineryCustom"
+                className="form-input"
+                placeholder="Eigenes Weingut eingeben..."
+                value={formData.wineryCustom}
+                onChange={handleChange}
+              />
+              <button 
+                type="button" 
+                className="custom-toggle"
+                onClick={() => setShowCustomWinery(false)}
+              >
+                ↩
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Wine Type */}
@@ -204,37 +299,82 @@ function AddWine() {
           </div>
         </div>
 
-        {/* Region & Grape */}
-        <div className="form-row">
-          <div className="form-group">
-            <label className="form-label">Region</label>
-            <select
-              name="region"
-              className="form-input"
-              value={formData.region}
-              onChange={handleChange}
-            >
-              <option value="">Wählen...</option>
-              {WINE_REGIONS.map(region => (
-                <option key={region} value={region}>{region}</option>
-              ))}
-            </select>
-          </div>
+        {/* Region - with custom option */}
+        <div className="form-group">
+          <label className="form-label">Region</label>
+          {!showCustomRegion ? (
+            <div className="select-with-custom">
+              <select
+                name="region"
+                className="form-input"
+                value={formData.region}
+                onChange={handleChange}
+              >
+                <option value="">Wählen oder eigene eingeben...</option>
+                {WINE_REGIONS.map(region => (
+                  <option key={region} value={region}>{region}</option>
+                ))}
+                <option value="custom">✏️ Eigene Region eingeben...</option>
+              </select>
+            </div>
+          ) : (
+            <div className="custom-input-wrapper">
+              <input
+                type="text"
+                name="regionCustom"
+                className="form-input"
+                placeholder="Region eingeben..."
+                value={formData.regionCustom}
+                onChange={handleChange}
+              />
+              <button 
+                type="button" 
+                className="custom-toggle"
+                onClick={() => setShowCustomRegion(false)}
+              >
+                ↩
+              </button>
+            </div>
+          )}
+        </div>
 
-          <div className="form-group">
-            <label className="form-label">Rebsorte</label>
-            <select
-              name="grape"
-              className="form-input"
-              value={formData.grape}
-              onChange={handleChange}
-            >
-              <option value="">Wählen...</option>
-              {GRAPE_VARIETIES.map(grape => (
-                <option key={grape} value={grape}>{grape}</option>
-              ))}
-            </select>
-          </div>
+        {/* Grape - with custom option */}
+        <div className="form-group">
+          <label className="form-label">Rebsorte</label>
+          {!showCustomGrape ? (
+            <div className="select-with-custom">
+              <select
+                name="grape"
+                className="form-input"
+                value={formData.grape}
+                onChange={handleChange}
+              >
+                <option value="">Wählen oder eigene eingeben...</option>
+                {GRAPE_VARIETIES.map(grape => (
+                  <option key={grape} value={grape}>{grape}</option>
+                ))}
+                <option value="custom">✏️ Eigene Rebsorte eingeben...</option>
+              </select>
+            </div>
+          ) : (
+            <div className="custom-input-wrapper">
+              <input
+                type="text"
+                name="grapeCustom"
+                className="form-input"
+                placeholder="Rebsorte eingeben..."
+                value={formData.grapeCustom}
+                onChange={handleChange}
+              />
+              <button 
+                type="button" 
+                className="custom-toggle"
+                onClick={() => setShowCustomGrape(false)}
+              >
+                ↩
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Vintage & Price */}
@@ -268,15 +408,27 @@ function AddWine() {
           </div>
         </div>
 
-        {/* Rating */}
+        {/* Main Rating */}
         <div className="form-group rating-group">
-          <label className="form-label">Deine Bewertung</label>
+          <label className="form-label">⭐ Deine Bewertung</label>
           <div className="rating-container">
             <Rating 
               value={formData.rating} 
               onChange={handleRatingChange}
               size="xlarge"
               showLabel
+            />
+          </div>
+        </div>
+
+        {/* Histamin Rating */}
+        <div className="form-group histamin-group">
+          <label className="form-label">🧬 Histamin-Reaktion</label>
+          <p className="form-hint">Wie stark war die allergische Reaktion? (0 = keine, 10 = sehr stark)</p>
+          <div className="rating-container">
+            <HistaminRating 
+              value={formData.histaminRating} 
+              onChange={handleHistaminChange}
             />
           </div>
         </div>
@@ -317,4 +469,3 @@ function AddWine() {
 }
 
 export default AddWine
-

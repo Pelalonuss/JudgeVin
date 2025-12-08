@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useWine } from '../context/WineContext'
 import Rating from '../components/Rating'
+import HistaminRating from '../components/HistaminRating'
 import './WineDetail.css'
 
 function WineDetail() {
@@ -14,6 +15,7 @@ function WineDetail() {
   const [isEditing, setIsEditing] = useState(false)
   const [editedWine, setEditedWine] = useState(null)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [activeImage, setActiveImage] = useState('front')
 
   useEffect(() => {
     async function loadWine() {
@@ -21,6 +23,11 @@ function WineDetail() {
       setWine(wineData)
       setEditedWine(wineData)
       setLoading(false)
+      
+      // Set initial active image based on what's available
+      if (wineData?.imageFront) setActiveImage('front')
+      else if (wineData?.imageBack) setActiveImage('back')
+      else if (wineData?.image) setActiveImage('front')
     }
     loadWine()
   }, [id, getWineById])
@@ -28,6 +35,15 @@ function WineDetail() {
   const handleRatingChange = async (rating) => {
     if (wine) {
       const updated = { ...wine, rating }
+      setWine(updated)
+      setEditedWine(updated)
+      await updateWine(updated)
+    }
+  }
+
+  const handleHistaminChange = async (histaminRating) => {
+    if (wine) {
+      const updated = { ...wine, histaminRating }
       setWine(updated)
       setEditedWine(updated)
       await updateWine(updated)
@@ -57,6 +73,17 @@ function WineDetail() {
       port: '🍇'
     }
     return emojis[type] || '🍷'
+  }
+
+  const getCurrentImage = () => {
+    if (activeImage === 'front') {
+      return wine.imageFront || wine.image
+    }
+    return wine.imageBack
+  }
+
+  const hasMultipleImages = () => {
+    return (wine.imageFront || wine.image) && wine.imageBack
   }
 
   if (loading) {
@@ -98,20 +125,53 @@ function WineDetail() {
         </svg>
       </button>
 
-      {/* Hero Image */}
+      {/* Hero Image with Gallery */}
       <div className="wine-hero">
-        {wine.image ? (
-          <img src={wine.image} alt={wine.name || wine.wine} className="wine-hero-image" />
-        ) : (
-          <div className="wine-hero-fallback">
-            <span className="hero-emoji">{getTypeEmoji(wine.type)}</span>
-          </div>
-        )}
+        <AnimatePresence mode="wait">
+          {getCurrentImage() ? (
+            <motion.img 
+              key={activeImage}
+              src={getCurrentImage()} 
+              alt={wine.name || wine.wine} 
+              className="wine-hero-image"
+              initial={{ opacity: 0, scale: 1.1 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.3 }}
+            />
+          ) : (
+            <motion.div 
+              className="wine-hero-fallback"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+            >
+              <span className="hero-emoji">{getTypeEmoji(wine.type)}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
         <div className="wine-hero-overlay"></div>
         
         <div className="wine-type-badge">
           {getTypeEmoji(wine.type)} {wine.typeName || wine.type}
         </div>
+
+        {/* Image Toggle for dual images */}
+        {hasMultipleImages() && (
+          <div className="image-toggle">
+            <button 
+              className={`toggle-btn ${activeImage === 'front' ? 'active' : ''}`}
+              onClick={() => setActiveImage('front')}
+            >
+              Vorne
+            </button>
+            <button 
+              className={`toggle-btn ${activeImage === 'back' ? 'active' : ''}`}
+              onClick={() => setActiveImage('back')}
+            >
+              Hinten
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Wine Info */}
@@ -122,14 +182,31 @@ function WineDetail() {
           <p className="wine-winery">{wine.winery}</p>
         )}
 
+        {/* Added By */}
+        {wine.addedBy && (
+          <div className="added-by-badge">
+            <span className="added-by-icon">👤</span>
+            <span className="added-by-text">Hinzugefügt von <strong>{wine.addedBy}</strong></span>
+          </div>
+        )}
+
         {/* Rating Section */}
         <div className="rating-section">
-          <h3 className="section-label">Deine Bewertung</h3>
+          <h3 className="section-label">⭐ Bewertung</h3>
           <Rating 
             value={wine.rating || 0} 
             onChange={handleRatingChange}
             size="large"
             showLabel
+          />
+        </div>
+
+        {/* Histamin Rating Section */}
+        <div className="histamin-section">
+          <h3 className="section-label">🧬 Histamin-Reaktion</h3>
+          <HistaminRating 
+            value={wine.histaminRating || 0} 
+            onChange={handleHistaminChange}
           />
         </div>
 
@@ -167,12 +244,12 @@ function WineDetail() {
             </div>
           )}
           
-          {wine.dateAdded && (
+          {(wine.dateAdded || wine.date) && (
             <div className="detail-row">
               <span className="detail-icon">🗓️</span>
               <span className="detail-label">Hinzugefügt</span>
               <span className="detail-value">
-                {new Date(wine.dateAdded).toLocaleDateString('de-DE', {
+                {new Date(wine.dateAdded || wine.date).toLocaleDateString('de-DE', {
                   day: 'numeric',
                   month: 'long',
                   year: 'numeric'
@@ -208,7 +285,7 @@ function WineDetail() {
         ) : (
           <div className="notes-section">
             <div className="notes-header">
-              <h3 className="section-label">Notizen</h3>
+              <h3 className="section-label">📝 Notizen</h3>
               <button className="edit-btn" onClick={() => setIsEditing(true)}>
                 ✏️ Bearbeiten
               </button>
@@ -270,4 +347,3 @@ function WineDetail() {
 }
 
 export default WineDetail
-

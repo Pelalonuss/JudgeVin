@@ -1,0 +1,176 @@
+.histamin-rating {
+  background: linear-gradient(145deg, 
+    rgba(30, 20, 40, 0.9),
+    rgba(20, 15, 30, 0.95)
+  );
+  border-radius: 20px;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 150, 150, 0.2);
+  box-shadow: 
+    0 0 30px rgba(255, 100, 100, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.histamin-display {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.histamin-emoji {
+  font-size: 3rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 10px rgba(255, 200, 100, 0.3));
+}
+
+.histamin-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.histamin-value {
+  font-size: 1.8rem;
+  font-weight: 800;
+  font-family: var(--font-display);
+  text-shadow: 0 0 20px currentColor;
+  transition: color 0.3s ease;
+}
+
+.histamin-label {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.histamin-slider-container {
+  position: relative;
+  margin: 1.5rem 0;
+  padding: 0.5rem 0;
+}
+
+.histamin-track {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  overflow: visible;
+}
+
+.histamin-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  border-radius: 6px;
+  transition: box-shadow 0.3s ease;
+}
+
+.histamin-thumb {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff, #e0e0e0);
+  border: 3px solid currentColor;
+  transform: translate(-50%, -50%);
+  transition: box-shadow 0.3s ease;
+  pointer-events: none;
+}
+
+.histamin-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+
+.histamin-input:disabled {
+  cursor: default;
+}
+
+.histamin-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  padding: 0 2px;
+}
+
+.scale-mark {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+.scale-mark.active {
+  text-shadow: 0 0 10px currentColor;
+}
+
+.histamin-legend {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* DNA Helix Animation for Background */
+.histamin-rating::before {
+  content: '🧬';
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  font-size: 2rem;
+  opacity: 0.15;
+  animation: dnaFloat 4s ease-in-out infinite;
+}
+
+@keyframes dnaFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(10deg); }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .histamin-rating {
+    padding: 1rem;
+  }
+
+  .histamin-emoji {
+    font-size: 2.5rem;
+  }
+
+  .histamin-value {
+    font-size: 1.5rem;
+  }
+
+  .histamin-legend {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}
+

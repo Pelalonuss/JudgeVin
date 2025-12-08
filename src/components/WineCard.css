@@ -107,6 +107,20 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
+.wine-card-dual-badge {
+  position: absolute;
+  top: var(--spacing-sm);
+  left: var(--spacing-sm);
+  background: rgba(13, 5, 7, 0.85);
+  backdrop-filter: blur(10px);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--wine-cream);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
 .wine-card-content {
   padding: var(--spacing-lg);
   position: relative;
@@ -145,13 +159,20 @@
   font-size: 0.85rem;
 }
 
-.wine-card-rating {
+/* Ratings Section */
+.wine-card-ratings {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: var(--spacing-sm);
   margin-top: var(--spacing-md);
   padding-top: var(--spacing-md);
   border-top: 1px solid rgba(212, 98, 122, 0.15);
+}
+
+.wine-card-rating {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
 }
 
 .rating-text {
@@ -159,6 +180,27 @@
   font-weight: 700;
   color: var(--wine-gold);
   text-shadow: 0 0 10px var(--glow-gold);
+}
+
+/* Histamin Badge */
+.wine-card-histamin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid;
+  font-size: 0.8rem;
+  width: fit-content;
+}
+
+.histamin-emoji {
+  font-size: 1rem;
+}
+
+.histamin-value {
+  font-weight: 700;
+  font-size: 0.85rem;
 }
 
 .wine-card-notes {
@@ -172,10 +214,31 @@
   overflow: hidden;
 }
 
+/* Footer */
+.wine-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--spacing-sm);
+  padding-top: var(--spacing-sm);
+  border-top: 1px solid rgba(212, 98, 122, 0.1);
+}
+
+.wine-card-added-by {
+  font-size: 0.75rem;
+  color: var(--wine-rose);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.user-icon {
+  font-size: 0.8rem;
+}
+
 .wine-card-date {
   font-size: 0.7rem;
   color: var(--text-muted);
-  margin-top: var(--spacing-sm);
   opacity: 0.6;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -235,4 +298,16 @@
   right: var(--spacing-xs);
   font-size: 0.6rem;
   padding: 4px 8px;
+}
+
+.wine-list .wine-card-ratings {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.wine-list .wine-card-footer {
+  border-top: none;
+  padding-top: 0;
+  margin-top: var(--spacing-xs);
 }

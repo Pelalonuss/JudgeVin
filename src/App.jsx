@@ -6,6 +6,7 @@ import Home from './pages/Home'
 import MyWines from './pages/MyWines'
 import AddWine from './pages/AddWine'
 import WineDetail from './pages/WineDetail'
+import Settings from './pages/Settings'
 import { WineProvider } from './context/WineContext'
 import './styles/App.css'
 
@@ -73,6 +74,7 @@ function App() {
               <Route path="/my-wines" element={<MyWines />} />
               <Route path="/add" element={<AddWine />} />
               <Route path="/wine/:id" element={<WineDetail />} />
+              <Route path="/settings" element={<Settings />} />
             </Routes>
           </AnimatePresence>
         </main>
@@ -83,4 +85,3 @@ function App() {
 }
 
 export default App
-

@@ -4,6 +4,26 @@ import Rating from './Rating'
 import './WineCard.css'
 
 function WineCard({ wine, index = 0, showRating = true, linkTo, onClick }) {
+  const displayImage = wine.imageFront || wine.image || wine.imageBack
+
+  const getHistaminColor = (val) => {
+    if (!val || val === 0) return 'var(--success)'
+    if (val <= 2) return '#7ed957'
+    if (val <= 4) return '#b8d954'
+    if (val <= 6) return '#ffd700'
+    if (val <= 8) return '#ff9500'
+    return '#ff3b30'
+  }
+
+  const getHistaminEmoji = (val) => {
+    if (!val || val === 0) return '😊'
+    if (val <= 2) return '🙂'
+    if (val <= 4) return '😐'
+    if (val <= 6) return '😟'
+    if (val <= 8) return '😣'
+    return '😵'
+  }
+
   const content = (
     <motion.div
       className="wine-card"
@@ -14,9 +34,9 @@ function WineCard({ wine, index = 0, showRating = true, linkTo, onClick }) {
       onClick={onClick}
     >
       <div className="wine-card-image-container">
-        {wine.image ? (
+        {displayImage ? (
           <img 
-            src={wine.image} 
+            src={displayImage} 
             alt={wine.wine || wine.name} 
             className="wine-card-image"
             loading="lazy"
@@ -26,12 +46,17 @@ function WineCard({ wine, index = 0, showRating = true, linkTo, onClick }) {
             }}
           />
         ) : null}
-        <div className="wine-card-image-fallback" style={{ display: wine.image ? 'none' : 'flex' }}>
+        <div className="wine-card-image-fallback" style={{ display: displayImage ? 'none' : 'flex' }}>
           <span className="wine-emoji">{getWineEmoji(wine.type)}</span>
         </div>
         <div className="wine-card-type-badge">
           {wine.typeName || getTypeName(wine.type)}
         </div>
+        {wine.imageFront && wine.imageBack && (
+          <div className="wine-card-dual-badge">
+            📸 2
+          </div>
+        )}
       </div>
       
       <div className="wine-card-content">
@@ -46,26 +71,53 @@ function WineCard({ wine, index = 0, showRating = true, linkTo, onClick }) {
           </p>
         )}
         
-        {showRating && wine.rating !== undefined && (
-          <div className="wine-card-rating">
-            <Rating value={wine.rating} readonly size="small" />
-            <span className="rating-text">{wine.rating.toFixed(1)}</span>
-          </div>
-        )}
+        <div className="wine-card-ratings">
+          {showRating && wine.rating !== undefined && (
+            <div className="wine-card-rating">
+              <Rating value={wine.rating} readonly size="small" />
+              <span className="rating-text">{wine.rating.toFixed(1)}</span>
+            </div>
+          )}
+          
+          {wine.histaminRating !== undefined && wine.histaminRating > 0 && (
+            <div 
+              className="wine-card-histamin"
+              style={{ 
+                background: `linear-gradient(135deg, ${getHistaminColor(wine.histaminRating)}22, transparent)`,
+                borderColor: getHistaminColor(wine.histaminRating) 
+              }}
+            >
+              <span className="histamin-emoji">{getHistaminEmoji(wine.histaminRating)}</span>
+              <span 
+                className="histamin-value"
+                style={{ color: getHistaminColor(wine.histaminRating) }}
+              >
+                {wine.histaminRating}/10
+              </span>
+            </div>
+          )}
+        </div>
         
         {wine.notes && (
           <p className="wine-card-notes">{wine.notes}</p>
         )}
         
-        {wine.dateAdded && (
-          <p className="wine-card-date">
-            {new Date(wine.dateAdded).toLocaleDateString('de-DE', {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric'
-            })}
-          </p>
-        )}
+        <div className="wine-card-footer">
+          {wine.addedBy && (
+            <p className="wine-card-added-by">
+              <span className="user-icon">👤</span>
+              {wine.addedBy}
+            </p>
+          )}
+          {(wine.dateAdded || wine.date) && (
+            <p className="wine-card-date">
+              {new Date(wine.dateAdded || wine.date).toLocaleDateString('de-DE', {
+                day: 'numeric',
+                month: 'short'
+              })}
+            </p>
+          )}
+        </div>
       </div>
     </motion.div>
   )
@@ -108,4 +160,3 @@ function getTypeName(type) {
 }
 
 export default WineCard
-
