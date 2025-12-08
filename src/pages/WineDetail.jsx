@@ -196,10 +196,7 @@ function WineDetail() {
           <div className="dual-rating-grid">
             {/* User Rating - GOLD */}
             <div className="rating-card user">
-              <div className="rating-card-header">
-                <span className="rating-card-icon">👤</span>
-                <span className="rating-card-name">{userName || 'Ich'}</span>
-              </div>
+              <span className="rating-card-name">{userName || 'Ich'}</span>
               <Rating 
                 value={wine.rating || 0} 
                 onChange={handleUserRatingChange}
@@ -210,10 +207,7 @@ function WineDetail() {
 
             {/* Partner Rating - VIOLET */}
             <div className="rating-card partner">
-              <div className="rating-card-header">
-                <span className="rating-card-icon">👤</span>
-                <span className="rating-card-name">{partnerName || 'Partner/in'}</span>
-              </div>
+              <span className="rating-card-name">{partnerName || 'Partner/in'}</span>
               <Rating 
                 value={wine.partnerRating || 0} 
                 onChange={handlePartnerRatingChange}

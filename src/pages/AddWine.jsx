@@ -380,28 +380,22 @@ function AddWine() {
           <div className="ratings-grid">
             {/* User Rating - GELB */}
             <div className="rating-box user-rating">
-              <div className="rating-box-header">
-                <span className="rating-user-icon">👤</span>
-                <span className="rating-user-name">{userName || 'Ich'}</span>
-              </div>
+              <span className="rating-user-name">{userName || 'Ich'}</span>
               <Rating 
                 value={formData.rating} 
                 onChange={(rating) => setFormData(prev => ({ ...prev, rating }))}
-                size="large"
+                size="medium"
                 color="gold"
               />
             </div>
 
             {/* Partner Rating - VIOLETT */}
             <div className="rating-box partner-rating">
-              <div className="rating-box-header">
-                <span className="rating-user-icon">👤</span>
-                <span className="rating-user-name">{partnerName || 'Partner/in'}</span>
-              </div>
+              <span className="rating-user-name">{partnerName || 'Partner/in'}</span>
               <Rating 
                 value={formData.partnerRating} 
                 onChange={(partnerRating) => setFormData(prev => ({ ...prev, partnerRating }))}
-                size="large"
+                size="medium"
                 color="violet"
               />
             </div>
