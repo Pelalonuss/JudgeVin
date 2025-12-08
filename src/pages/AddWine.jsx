@@ -31,8 +31,6 @@ function AddWine() {
     type: 'red',
     region: '',
     regionCustom: '',
-    grape: '',
-    grapeCustom: '',
     vintage: '',
     // User ratings
     rating: 0,
@@ -44,7 +42,8 @@ function AddWine() {
   })
 
   const [showCustomRegion, setShowCustomRegion] = useState(false)
-  const [showCustomGrape, setShowCustomGrape] = useState(false)
+  const [grapes, setGrapes] = useState([]) // Array für mehrere Rebsorten
+  const [grapeInput, setGrapeInput] = useState('')
 
   const handlePhotoCapture = (e, side) => {
     const file = e.target.files[0]
@@ -76,7 +75,19 @@ function AddWine() {
     setFormData(prev => ({ ...prev, [name]: value }))
     
     if (name === 'region' && value === 'custom') setShowCustomRegion(true)
-    if (name === 'grape' && value === 'custom') setShowCustomGrape(true)
+  }
+
+  // Rebsorten hinzufügen
+  const addGrape = (grape) => {
+    if (grape && !grapes.includes(grape)) {
+      setGrapes([...grapes, grape])
+    }
+    setGrapeInput('')
+  }
+
+  // Rebsorte entfernen
+  const removeGrape = (grape) => {
+    setGrapes(grapes.filter(g => g !== grape))
   }
 
   const handleSubmit = async (e) => {
@@ -97,7 +108,8 @@ function AddWine() {
         type: formData.type,
         typeName: wineTypes.find(t => t.value === formData.type)?.label,
         location: showCustomRegion ? formData.regionCustom.trim() : formData.region,
-        grape: showCustomGrape ? formData.grapeCustom.trim() : formData.grape,
+        grape: grapes.join(', '), // Mehrere Rebsorten als String
+        grapes: grapes, // Auch als Array speichern
         vintage: formData.vintage,
         // Both ratings
         rating: formData.rating,
@@ -305,41 +317,72 @@ function AddWine() {
           )}
         </div>
 
-        {/* Grape */}
+        {/* Grape - Multiple Selection */}
         <div className="form-group">
-          <label className="form-label">Rebsorte</label>
-          {!showCustomGrape ? (
-            <select
-              name="grape"
-              className="form-input"
-              value={formData.grape}
-              onChange={handleChange}
-            >
-              <option value="">Wählen oder eigene eingeben...</option>
-              {GRAPE_VARIETIES.map(grape => (
-                <option key={grape} value={grape}>{grape}</option>
+          <label className="form-label">Rebsorten 🍇</label>
+          
+          {/* Selected Grapes Tags */}
+          {grapes.length > 0 && (
+            <div className="grape-tags">
+              {grapes.map(grape => (
+                <span key={grape} className="grape-tag">
+                  {grape}
+                  <button 
+                    type="button" 
+                    className="grape-tag-remove"
+                    onClick={() => removeGrape(grape)}
+                  >
+                    ×
+                  </button>
+                </span>
               ))}
-              <option value="custom">✏️ Eigene Rebsorte eingeben...</option>
-            </select>
-          ) : (
-            <div className="custom-input-wrapper">
-              <input
-                type="text"
-                name="grapeCustom"
-                className="form-input"
-                placeholder="Rebsorte eingeben..."
-                value={formData.grapeCustom}
-                onChange={handleChange}
-              />
-              <button 
-                type="button" 
-                className="custom-toggle"
-                onClick={() => setShowCustomGrape(false)}
-              >
-                ↩
-              </button>
             </div>
           )}
+          
+          {/* Add from list */}
+          <div className="grape-input-row">
+            <select
+              className="form-input"
+              value=""
+              onChange={(e) => {
+                if (e.target.value === 'custom') {
+                  // Focus auf das Textfeld
+                } else if (e.target.value) {
+                  addGrape(e.target.value)
+                }
+              }}
+            >
+              <option value="">+ Rebsorte hinzufügen...</option>
+              {GRAPE_VARIETIES.filter(g => !grapes.includes(g)).map(grape => (
+                <option key={grape} value={grape}>{grape}</option>
+              ))}
+            </select>
+          </div>
+          
+          {/* Custom Input */}
+          <div className="grape-custom-row">
+            <input
+              type="text"
+              className="form-input"
+              placeholder="Oder eigene eingeben..."
+              value={grapeInput}
+              onChange={(e) => setGrapeInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  addGrape(grapeInput.trim())
+                }
+              }}
+            />
+            <button 
+              type="button" 
+              className="btn btn-small"
+              onClick={() => addGrape(grapeInput.trim())}
+              disabled={!grapeInput.trim()}
+            >
+              +
+            </button>
+          </div>
         </div>
 
         {/* Vintage & Price */}
